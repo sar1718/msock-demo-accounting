@@ -1,0 +1,31 @@
+apiVersion: openslo/v1
+kind: SLO
+metadata:
+  name: accounting-journal-availability
+  displayName: Journal posting availability
+spec:
+  service: accounting-service
+  description: 99.9% of journal postings succeed over 28 days
+  indicator:
+    metadata:
+      name: journal-post-success
+    spec:
+      ratioMetric:
+        counter: true
+        good:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: sum(rate(http_server_requests_seconds_count{uri="/journal",status=~"2.."}[5m]))
+        total:
+          metricSource:
+            type: Prometheus
+            spec:
+              query: sum(rate(http_server_requests_seconds_count{uri="/journal"}[5m]))
+  timeWindow:
+    - duration: 28d
+      isRolling: true
+  budgetingMethod: Occurrences
+  objectives:
+    - displayName: Journal posting succeeds
+      target: 0.999

@@ -1,0 +1,19 @@
+# How the core banking program is assembled (read by MSOCK's deploy-facts reader).
+program: core-banking
+title: Core Banking (MSOCK demo)
+products:
+  - code: accounting
+    repo: https://github.com/sar1718/msock-demo-accounting
+    ref: main
+  - code: loans
+    repo: https://github.com/sar1718/msock-demo-loans
+    ref: main
+external_systems:
+  - key: rbi-reporting
+    name: RBI regulatory reporting gateway
+    base_url: https://reporting.rbi-gateway.example.in
+    contract: XBRL returns
+  - key: gst-network
+    name: GST Network (GSTN)
+    base_url: https://api.gstn-sandbox.example.in
+    contract: GST e-invoice API

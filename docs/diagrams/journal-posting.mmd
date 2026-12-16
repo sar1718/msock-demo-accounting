@@ -1,0 +1,8 @@
+flowchart LR
+  clerk([Accountant]) --> post[Post journal entry]
+  post --> rules{Posting rules JE-01..JE-06}
+  rules -->|pass| book[Book entry in ledger]
+  rules -->|fail| reject[Reject with rule code]
+  book --> balance[(thoth_accounts balance)]
+  book --> publish[Publish accounting.journal-entry-posted]
+  publish --> loans[Loans service updates the loan]

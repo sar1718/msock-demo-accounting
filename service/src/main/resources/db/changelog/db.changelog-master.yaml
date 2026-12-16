@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: Apache-2.0
+# Reference data for the accounting service, managed with Liquibase (added for the MSOCK founder demo).
+databaseChangeLog:
+  - changeSet:
+      id: 2026-12-01-currencies
+      author: accounting-team
+      comment: Currencies the ledger can post in
+      changes:
+        - createTable:
+            tableName: thoth_currencies
+            columns:
+              - column:
+                  name: code
+                  type: VARCHAR(3)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: a_name
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: minor_unit_digits
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+        - insert:
+            tableName: thoth_currencies
+            columns:
+              - column: { name: code, value: INR }
+              - column: { name: a_name, value: Indian Rupee }
+              - column: { name: minor_unit_digits, valueNumeric: 2 }
+        - insert:
+            tableName: thoth_currencies
+            columns:
+              - column: { name: code, value: USD }
+              - column: { name: a_name, value: US Dollar }
+              - column: { name: minor_unit_digits, valueNumeric: 2 }
+        - insert:
+            tableName: thoth_currencies
+            columns:
+              - column: { name: code, value: EUR }
+              - column: { name: a_name, value: Euro }
+              - column: { name: minor_unit_digits, valueNumeric: 2 }
+  - changeSet:
+      id: 2026-12-01-transaction-types
+      author: accounting-team
+      comment: Standard transaction types used by the loans service
+      changes:
+        - insert:
+            tableName: thoth_tx_types
+            columns:
+              - column: { name: identifier, value: LDIS }
+              - column: { name: a_name, value: Loan disbursement }
+              - column: { name: description, value: Money paid out to a borrower }
+              - column: { name: created_by, value: system }
+              - column: { name: created_on, valueDate: "2026-12-01T00:00:00" }
+        - insert:
+            tableName: thoth_tx_types
+            columns:
+              - column: { name: identifier, value: LREP }
+              - column: { name: a_name, value: Loan repayment }
+              - column: { name: description, value: Money paid back by a borrower }
+              - column: { name: created_by, value: system }
+              - column: { name: created_on, valueDate: "2026-12-01T00:00:00" }
+        - insert:
+            tableName: thoth_tx_types
+            columns:
+              - column: { name: identifier, value: LINT }
+              - column: { name: a_name, value: Interest accrual }
+              - column: { name: description, value: Interest booked on an open loan }
+              - column: { name: created_by, value: system }
+              - column: { name: created_on, valueDate: "2026-12-01T00:00:00" }
+  - changeSet:
+      id: 2026-12-05-posting-limits
+      author: accounting-team
+      comment: Posting limits per ledger, read by the journal entry rules
+      changes:
+        - createTable:
+            tableName: thoth_posting_limits
+            columns:
+              - column:
+                  name: ledger_identifier
+                  type: VARCHAR(34)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: max_amount
+                  type: NUMERIC(15, 5)
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: thoth_posting_limits
+            baseColumnNames: ledger_identifier
+            constraintName: thoth_posting_limits_ledger_fk
+            referencedTableName: thoth_ledgers
+            referencedColumnNames: identifier
+        - insert:
+            tableName: thoth_posting_limits
+            columns:
+              - column: { name: ledger_identifier, value: "1000" }
+              - column: { name: max_amount, valueNumeric: 50000000 }
+        - insert:
+            tableName: thoth_posting_limits
+            columns:
+              - column: { name: ledger_identifier, value: "7000" }
+              - column: { name: max_amount, valueNumeric: 10000000 }

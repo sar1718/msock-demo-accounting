@@ -1,0 +1,21 @@
+- name: Deploy the accounting service to the ledger hosts
+  hosts: ledger_hosts
+  become: true
+  vars:
+    service_name: accounting-service
+    service_port: 2025
+  roles:
+    - accounting
+- name: Prepare the accounting database host
+  hosts: db_hosts
+  become: true
+  tasks:
+    - name: Install PostgreSQL
+      ansible.builtin.package:
+        name: postgresql15-server
+        state: present
+    - name: Start PostgreSQL
+      ansible.builtin.service:
+        name: postgresql
+        state: started
+        enabled: true

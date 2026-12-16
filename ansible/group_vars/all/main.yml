@@ -1,0 +1,2 @@
+accounting_base_currency: INR
+kafka_bootstrap_servers: kafka.demo-bank.internal:9092

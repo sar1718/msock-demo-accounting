@@ -1,0 +1,129 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: accounting-service
+  namespace: core-banking
+  labels:
+    app: accounting-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: accounting-service
+  template:
+    metadata:
+      labels:
+        app: accounting-service
+    spec:
+      serviceAccountName: accounting-service
+      containers:
+        - name: accounting-service
+          image: ghcr.io/sar1718/accounting-service:latest
+          ports:
+            - containerPort: 2025
+          envFrom:
+            - configMapRef:
+                name: accounting-config
+          env:
+            - name: POSTGRESQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: accounting-db-credentials
+                  key: password
+          readinessProbe:
+            httpGet:
+              path: /accounting/v1/actuator/health
+              port: 2025
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: accounting-service
+  namespace: core-banking
+spec:
+  selector:
+    app: accounting-service
+  ports:
+    - port: 2025
+      targetPort: 2025
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: accounting-config
+  namespace: core-banking
+data:
+  ACCOUNTING_BASE_CURRENCY: INR
+  KAFKA_BOOTSTRAP_SERVERS: kafka.core-banking:9092
+  POSTGRESQL_HOST: accounting-db.core-banking
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: accounting-service
+  namespace: core-banking
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: accounting-config-reader
+  namespace: core-banking
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: accounting-config-reader
+  namespace: core-banking
+subjects:
+  - kind: ServiceAccount
+    name: accounting-service
+    namespace: core-banking
+roleRef:
+  kind: Role
+  name: accounting-config-reader
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: accounting-service
+  namespace: core-banking
+spec:
+  rules:
+    - host: accounting.demo-bank.internal
+      http:
+        paths:
+          - path: /accounting/v1
+            pathType: Prefix
+            backend:
+              service:
+                name: accounting-service
+                port:
+                  number: 2025
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: accounting-service
+  namespace: core-banking
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: accounting-service
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

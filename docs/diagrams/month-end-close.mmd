@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant Job as TrialBalanceSnapshotJob
+  participant TB as TrialBalanceService
+  participant DB as Accounting DB
+  participant Ops as Operations team
+  Job->>TB: getTrialBalance
+  TB->>DB: read ledgers and accounts
+  TB-->>Job: debit and credit totals
+  Job->>DB: insert thoth_trial_balance_snapshots
+  Job-->>Ops: alert if debits and credits differ

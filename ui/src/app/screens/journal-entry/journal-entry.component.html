@@ -1,0 +1,6 @@
+<h1>Post a journal entry</h1>
+<input [(ngModel)]="debitAccount" placeholder="Debit account" />
+<input [(ngModel)]="creditAccount" placeholder="Credit account" />
+<input [(ngModel)]="amount" placeholder="Amount" />
+<button (click)="post()">Post entry</button>
+<a routerLink="/">Cancel</a>

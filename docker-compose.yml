@@ -1,0 +1,37 @@
+services:
+  accounting-service:
+    build: .
+    image: ghcr.io/sar1718/accounting-service:latest
+    ports:
+      - "2025:2025"
+    environment:
+      POSTGRESQL_HOST: accounting-db
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      ACCOUNTING_BASE_CURRENCY: INR
+    depends_on:
+      - accounting-db
+      - kafka
+    networks: [banking]
+  accounting-db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: seshat
+      POSTGRES_USER: accounting
+      POSTGRES_PASSWORD_FILE: /run/secrets/accounting_db_password
+    secrets:
+      - accounting_db_password
+    volumes:
+      - accounting-data:/var/lib/postgresql/data
+    networks: [banking]
+  kafka:
+    image: bitnami/kafka:3.7
+    ports:
+      - "9092:9092"
+    networks: [banking]
+networks:
+  banking: {}
+volumes:
+  accounting-data: {}
+secrets:
+  accounting_db_password:
+    file: ./secrets/accounting_db_password.txt

@@ -1,0 +1,9 @@
+# Owners of the accounting service (demo teams)
+*                                   @sar1718/platform-team
+/service/                           @sar1718/accounting-team
+/api/                               @sar1718/accounting-team @sar1718/api-guild
+/service/src/main/resources/db/     @sar1718/accounting-team @sar1718/dba-team
+/k8s/                               @sar1718/platform-team
+/ansible/                           @sar1718/platform-team
+/observability/                     @sar1718/sre-team
+/docs/                              @sar1718/accounting-team

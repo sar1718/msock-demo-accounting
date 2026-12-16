@@ -1,0 +1,89 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: core-banking
+  title: Core Banking
+  description: Accounting and lending services of the demo bank
+spec:
+  owner: group:platform-team
+  domain: retail-banking
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: retail-banking
+  description: Retail banking products
+spec:
+  owner: group:platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: accounting-service
+  title: Accounting service
+  description: General ledger, accounts, journal entries and financial statements
+  annotations:
+    github.com/project-slug: sar1718/msock-demo-accounting
+spec:
+  type: service
+  lifecycle: production
+  owner: group:accounting-team
+  system: core-banking
+  providesApis:
+    - accounting-api
+  dependsOn:
+    - resource:accounting-db
+    - resource:kafka
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: accounting-api
+  description: REST API of the accounting service
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:accounting-team
+  system: core-banking
+  definition:
+    $text: ./api/src/main/resources/openapi.yaml
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: accounting-db
+  description: PostgreSQL database holding ledgers and accounts
+spec:
+  type: database
+  owner: group:accounting-team
+  system: core-banking
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: kafka
+  description: Shared Kafka cluster for banking events
+spec:
+  type: message-broker
+  owner: group:platform-team
+  system: core-banking
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: accounting-team
+  description: Owns the general ledger
+spec:
+  type: team
+  parent: platform-team
+  children: []
+  members: [asha-rao, vikram-mehta]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  description: Runs the shared banking platform
+spec:
+  type: team
+  children: [accounting-team]

@@ -1,0 +1,18 @@
+C4Context
+  title Core banking - accounting context
+  Person(accountant, "Accountant", "Posts and reviews journal entries")
+  Person(auditor, "Auditor", "Reads statements")
+  System(accounting, "Accounting service", "General ledger")
+  System(loans, "Loans service", "Loan origination and servicing")
+  System_Ext(rbi, "RBI reporting gateway", "Regulatory returns")
+  System_Ext(gstn, "GST Network", "Tax filings")
+  SystemDb(db, "Accounting DB", "PostgreSQL")
+  SystemQueue(kafka, "Kafka", "Banking events")
+  Rel(accountant, accounting, "Posts entries")
+  Rel(auditor, accounting, "Reads statements")
+  Rel(loans, accounting, "Books disbursements and repayments", "REST")
+  Rel(accounting, kafka, "Publishes journal-entry-posted")
+  Rel(loans, kafka, "Listens to journal-entry-posted")
+  Rel(accounting, db, "Reads and writes")
+  Rel(accounting, rbi, "Sends returns")
+  Rel(accounting, gstn, "Files GST")

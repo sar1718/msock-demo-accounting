@@ -1,0 +1,14 @@
+{
+  "name": "accounting-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Back-office screens for the accounting service (MSOCK founder demo)",
+  "dependencies": {
+    "@angular/common": "^17.3.0",
+    "@angular/core": "^17.3.0",
+    "@angular/forms": "^17.3.0",
+    "@angular/platform-browser": "^17.3.0",
+    "@angular/router": "^17.3.0",
+    "rxjs": "~7.8.0"
+  }
+}

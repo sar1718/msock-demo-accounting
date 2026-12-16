@@ -1,0 +1,4 @@
+<h1>Ledgers</h1>
+<ul><li *ngFor="let l of ledgers">{{ l.identifier }} - {{ l.name }} ({{ l.type }})</li></ul>
+<a routerLink="/journal/new">Post a journal entry</a>
+<a routerLink="/trial-balance">Trial balance</a>
